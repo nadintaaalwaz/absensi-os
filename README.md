@@ -84,4 +84,4 @@ Untuk mengulang pengujian dari awal: `php artisan migrate:fresh --seed`
 
 ## Tautan Demo
 
-(isi jika ada, atau hapus bagian ini)
+(https://drive.google.com/file/d/1TO1LRBlkZZ0AqPyME8sRfKhoQEC2_K8C/view?usp=sharing)
