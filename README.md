@@ -1,58 +1,87 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Aplikasi Absensi Karyawan Outsourcing (OS)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi web sederhana untuk mencatat kehadiran karyawan outsourcing berdasarkan lokasi penempatan (site).
 
-## About Laravel
+**Teknologi:** Laravel 12, MySQL, Vue.js 3 (CDN), Bootstrap 5 (CDN)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Fitur
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+1. **Data karyawan**: ID, nama lengkap, dan site. Tersedia 6 karyawan fiktif di 2 site (via seeder).
+2. **Absen masuk dan pulang**: pilih karyawan dari daftar, tanggal dan jam dicatat otomatis dari server (zona waktu Asia/Jakarta).
+3. **Validasi absensi**:
+   - Absen masuk lebih dari sekali pada hari yang sama ditolak
+   - Absen pulang lebih dari sekali pada hari yang sama ditolak
+   - Absen pulang sebelum absen masuk ditolak
+   - Validasi dilakukan di backend, ditambah unique constraint `(employee_id, date)` di database
+4. **Riwayat dan rekap**: nama, site, tanggal, jam masuk, jam pulang, dengan filter tanggal dan site.
+5. **Responsif**: nyaman dipakai di komputer maupun ponsel.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Cara Menjalankan
 
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Syarat: PHP 8.2+, Composer, MySQL.
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/nadintaaalwaz/absensi-os.git
+cd absensi-os
+composer install
+cp .env.example .env
+php artisan key:generate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Buat database kosong bernama `absensi_os`, lalu atur `.env`:
 
-## Contributing
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=absensi_os
+DB_USERNAME=root
+DB_PASSWORD=
+APP_TIMEZONE=Asia/Jakarta
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Jalankan migrasi, seeder, dan server:
 
-## Code of Conduct
+```bash
+php artisan migrate --seed
+php artisan serve
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Buka `http://127.0.0.1:8000`.
 
-## Security Vulnerabilities
+## Data Awal (Seeder)
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+| ID | Nama | Site |
+|---|---|---|
+| OS-001 | Budi Santoso | PT Maju Jaya - Surabaya |
+| OS-002 | Kim Jisoo | PT Maju Jaya - Surabaya |
+| OS-003 | Arsya Maheswara | PT Maju Jaya - Surabaya |
+| OS-004 | Namiya Diraya | RS Sehat Sentosa - Kediri |
+| OS-005 | Rudi Hartono | RS Sehat Sentosa - Kediri |
+| OS-006 | Mala Artadinata | RS Sehat Sentosa - Kediri |
 
-## License
+## Endpoint API
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+| Method | Endpoint | Fungsi |
+|---|---|---|
+| GET | `/api/employees` | Daftar karyawan |
+| POST | `/api/attendance/check-in` | Absen masuk |
+| POST | `/api/attendance/check-out` | Absen pulang |
+| GET | `/api/attendance?date=&site=` | Riwayat dengan filter |
+
+## Skenario Pengujian
+
+| Skenario | Hasil |
+|---|---|
+| Pulang sebelum masuk | Ditolak |
+| Masuk pertama kali | Berhasil |
+| Masuk kedua kali | Ditolak |
+| Pulang pertama kali setelah masuk | Berhasil |
+| Pulang kedua kali | Ditolak |
+| Filter tanggal dan site | Data tersaring sesuai filter |
+
+Untuk mengulang pengujian dari awal: `php artisan migrate:fresh --seed`
+
+## Tautan Demo
+
+(isi jika ada, atau hapus bagian ini)
